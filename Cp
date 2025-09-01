@@ -1,0 +1,533 @@
+import React, { useMemo, useState } from "react"; import { motion } from "framer-motion"; import { Film, Clapperboard, Flame, Search, Moon, Sun, Play, Youtube, Instagram, Twitter, Mail, Check, Filter, Tag, } from "lucide-react"; import { Button } from "@/components/ui/button"; import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; import { Input } from "@/components/ui/input"; import { Badge } from "@/components/ui/badge"; import { Textarea } from "@/components/ui/textarea";
+
+// ---- Starter data — replace with your content/links ---- const SITE = { brand: "Creator Hub", tagline: "Reviews • Breakdowns • Recommendations", ctaPrimary: "Watch Latest", ctaSecondary: "Contact", heroVideoUrl: "https://www.youtube.com/@", // put your channel URL contactEmail: "hello@example.com", socials: { youtube: "https://www.youtube.com/@", instagram: "https://www.instagram.com/", twitter: "https://x.com/", }, };
+
+const TAGS = [ "Anime", "Bollywood", "Hollywood", "K‑Drama", "Explained", "Review", "Top 5", ];
+
+const videos = [ { id: 1, title: "Top 5 Epic Anime Fights", subtitle: "Naruto, DBZ, JJK — lightning edit", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Anime", "Top 5"], }, { id: 2, title: "War 2 — Honest Review", subtitle: "Spoiler‑free + ending explained", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Hollywood", "Review"], }, { id: 3, title: "Richie Rich (1980) — Explained", subtitle: "Nostalgia trip with facts", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Hollywood", "Explained"], }, { id: 4, title: "Best Sensei in Naruto", subtitle: "Short format winner list", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Anime", "Top 5"], }, ];
+
+// ---- Small helpers ---- const SectionHeading = ({ title, subtitle }: { title: string; subtitle?: string }) => (
+
+  <div className="max-w-3xl mx-auto text-center mb-10">
+    <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">{title}</h2>
+    {subtitle && (
+      <p className="mt-3 text-base md:text-lg text-neutral-500 dark:text-neutral-400">{subtitle}</p>
+    )}
+  </div>
+);const VideoCard = ({ v }: { v: (typeof videos)[number] }) => ( <motion.a href={v.url} target="_blank" rel="noreferrer" className="group" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.35 }}
+
+> 
+
+<Card className="rounded-2xl overflow-hidden bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+  <div className="relative">
+    <img src={v.thumb} alt={v.title} className="w-full aspect-video object-cover" />
+    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="p-3 rounded-full bg-black/60">
+        <Play className="size-6 text-white" />
+      </div>
+    </div>
+  </div>
+  <CardHeader className="pb-2">
+    <CardTitle className="text-lg font-bold tracking-tight line-clamp-2">{v.title}</CardTitle>
+  </CardHeader>
+  <CardContent className="pt-0">
+    <p className="text-sm text-neutral-500 dark:text-neutral-400 line-clamp-2">{v.subtitle}</p>
+    <div className="mt-3 flex flex-wrap gap-2">
+      {v.tags.map((t) => (
+        <Badge key={t} variant="secondary" className="rounded-full">{t}</Badge>
+      ))}
+    </div>
+  </CardContent>
+</Card>
+
+</motion.a> );
+
+export default function App() { const [dark, setDark] = useState(true); const [query, setQuery] = useState(""); const [activeTags, setActiveTags] = useState<string[]>([]);
+
+// theme root class const rootClass = useMemo( () => (dark ? "min-h-screen bg-neutral-950 text-neutral-50" : "min-h-screen bg-white text-neutral-900"), [dark] );
+
+const filtered = useMemo(() => { const q = query.trim().toLowerCase(); return videos.filter((v) => { const matchQ = q ? ${v.title} ${v.subtitle} ${v.tags.join(" ")}.toLowerCase().includes(q) : true; const matchTags = activeTags.length ? activeTags.every((t) => v.tags.includes(t)) : true; return matchQ && matchTags; }); }, [query, activeTags]);
+
+const toggleTag = (t: string) => setActiveTags((curr) => (curr.includes(t) ? curr.filter((x) => x !== t) : [...curr, t]));
+
+return ( <div className={rootClass}> {/* NAVBAR */} <header className="sticky top-0 z-40 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-neutral-900/60 bg-white/80 dark:bg-neutral-900/80 border-b border-neutral-200/50 dark:border-neutral-800/60"> <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between"> <div className="flex items-center gap-2"> <div className="size-8 rounded-2xl bg-gradient-to-tr from-indigo-500 via-fuchsia-500 to-rose-500" /> <span className="font-black tracking-tight text-lg md:text-xl">{SITE.brand}</span> </div>
+
+<nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="#videos" className="hover:opacity-80">Videos</a>
+        <a href="#features" className="hover:opacity-80">Why Us</a>
+        <a href="#contact" className="hover:opacity-80">Contact</a>
+      </nav>
+
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" onClick={() => setDark((d) => !d)} aria-label="Toggle theme" className="rounded-2xl">
+          {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        </Button>
+        <a href={SITE.heroVideoUrl} target="_blank" rel="noreferrer">
+          <Button size="sm" className="rounded-2xl">{SITE.ctaPrimary}</Button>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  {/* HERO */}
+  <section className="relative overflow-hidden">
+    <div className="absolute inset-0 pointer-events-none" aria-hidden>
+      <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl bg-indigo-500/30" />
+      <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl bg-fuchsia-500/20" />
+    </div>
+
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight tracking-tight">
+          Cinematic takes that <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-rose-400">actually help</span> you decide what to watch
+        </h1>
+        <p className="mt-4 text-neutral-500 dark:text-neutral-400 text-base md:text-lg max-w-xl">
+          {SITE.tagline}. Deep dives, spoiler‑free reviews, and crisp explainers across anime, films, and web series.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href={SITE.heroVideoUrl} target="_blank" rel="noreferrer">
+            <Button className="rounded-2xl">
+              <Youtube className="size-4 mr-2" /> {SITE.ctaPrimary}
+            </Button>
+          </a>
+          <a href="#contact">
+            <Button variant="outline" className="rounded-2xl">
+              <Mail className="size-4 mr-2" /> {SITE.ctaSecondary}
+            </Button>
+          </a>
+        </div>
+        <div className="mt-6 flex items-center gap-6 text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="flex items-center gap-2"><Flame className="size-4" /><span>New videos weekly</span></div>
+          <div className="flex items-center gap-2"><Clapperboard className="size-4" /><span>Explainers & Reviews</span></div>
+          <div className="flex items-center gap-2"><Film className="size-4" /><span>Anime • Movies • Series</span></div>
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.6, delay: 0.1 }}
+        className="relative"
+      >
+        <div className="rounded-3xl overflow-hidden border border-neutral-200/60 dark:border-neutral-800/60 shadow-xl">
+          <img
+            src="https://placehold.co/960x540/png?text=Channel+Highlight+Reel"
+            alt="Highlight reel"
+            className="w-full aspect-video object-cover"
+          />
+        </div>
+        <a
+          href={SITE.heroVideoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="absolute -bottom-4 -right-4"
+        >
+          <Button className="rounded-2xl shadow-lg"><Play className="size-4 mr-2"/> Play Trailer</Button>
+        </a>
+      </motion.div>
+    </div>
+  </section>
+
+  {/* FEATURES */}
+  <section id="features" className="py-16 md:py-24">
+    <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <SectionHeading
+        title="Why viewers stick around"
+        subtitle="Concise verdicts, clean visuals, zero fluff."
+      />
+
+      <div className="grid md:grid-cols-3 gap-6">
+        {[{
+          icon: <Check className="size-5" />, title: "Actionable Ratings", desc: "Clear watch/skip verdicts and who it's for."},
+          { icon: <Search className="size-5" />, title: "Details that Matter", desc: "Context, callbacks, and craft—without spoilers." },
+          { icon: <Filter className="size-5" />, title: "Organized Playlists", desc: "Anime arcs, genre buckets, and seasonal picks." },
+        ].map((f, i) => (
+          <Card key={i} className="rounded-2xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800">{f.icon}</div>
+                <CardTitle className="text-lg">{f.title}</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">{f.desc}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* VIDEOS */}
+  <section id="videos" className="py-16 md:py-24 border-t border-neutral-200/60 dark:border-neutral-800/60 bg-gradient-to-b from-transparent to-neutral-950/10 dark:to-neutral-900/30">
+    <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <SectionHeading title="Featured videos" subtitle="Search and filter by tags." />
+
+      {/* Search + Tags */}
+      <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 mb-6">
+        <div className="relative flex-1">
+          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search videos, e.g. Naruto, review, explained…"
+            className="pl-9 rounded-2xl"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {TAGS.map((t) => {
+            const active = activeTags.includes(t);
+            return (
+              <button
+                key={t}
+                onClick={() => toggleTag(t)}
+                className={`px-3 py-1.5 text-sm rounded-full border transition ${
+                  active
+                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent"
+                    : "bg-white/60 dark:bg-neutral-900/60 border-neutral-200/60 dark:border-neutral-800/60"
+                }`}
+              >
+import React, { useMemo, useState } from "react"; import { motion } from "framer-motion"; import { Film, Clapperboard, Flame, Search, Moon, Sun, Play, Youtube, Instagram, Twitter, Mail, Check, Filter, Tag, } from "lucide-react"; import { Button } from "@/components/ui/button"; import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; import { Input } from "@/components/ui/input"; import { Badge } from "@/components/ui/badge"; import { Textarea } from "@/components/ui/textarea";
+
+// ---- Starter data — replace with your content/links ---- const SITE = { brand: "Creator Hub", tagline: "Reviews • Breakdowns • Recommendations", ctaPrimary: "Watch Latest", ctaSecondary: "Contact", heroVideoUrl: "https://www.youtube.com/@", // put your channel URL contactEmail: "hello@example.com", socials: { youtube: "https://www.youtube.com/@", instagram: "https://www.instagram.com/", twitter: "https://x.com/", }, };
+
+const TAGS = [ "Anime", "Bollywood", "Hollywood", "K‑Drama", "Explained", "Review", "Top 5", ];
+
+const videos = [ { id: 1, title: "Top 5 Epic Anime Fights", subtitle: "Naruto, DBZ, JJK — lightning edit", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Anime", "Top 5"], }, { id: 2, title: "War 2 — Honest Review", subtitle: "Spoiler‑free + ending explained", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Hollywood", "Review"], }, { id: 3, title: "Richie Rich (1980) — Explained", subtitle: "Nostalgia trip with facts", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Hollywood", "Explained"], }, { id: 4, title: "Best Sensei in Naruto", subtitle: "Short format winner list", thumb: "https://placehold.co/640x360?text=Video+Thumbnail", url: "https://www.youtube.com/watch?v=", tags: ["Anime", "Top 5"], }, ];
+
+// ---- Small helpers ---- const SectionHeading = ({ title, subtitle }: { title: string; subtitle?: string }) => (
+
+  <div className="max-w-3xl mx-auto text-center mb-10">
+    <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">{title}</h2>
+    {subtitle && (
+      <p className="mt-3 text-base md:text-lg text-neutral-500 dark:text-neutral-400">{subtitle}</p>
+    )}
+  </div>
+);const VideoCard = ({ v }: { v: (typeof videos)[number] }) => ( <motion.a href={v.url} target="_blank" rel="noreferrer" className="group" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.35 }}
+
+> 
+
+<Card className="rounded-2xl overflow-hidden bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+  <div className="relative">
+    <img src={v.thumb} alt={v.title} className="w-full aspect-video object-cover" />
+    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="p-3 rounded-full bg-black/60">
+        <Play className="size-6 text-white" />
+      </div>
+    </div>
+  </div>
+  <CardHeader className="pb-2">
+    <CardTitle className="text-lg font-bold tracking-tight line-clamp-2">{v.title}</CardTitle>
+  </CardHeader>
+  <CardContent className="pt-0">
+    <p className="text-sm text-neutral-500 dark:text-neutral-400 line-clamp-2">{v.subtitle}</p>
+    <div className="mt-3 flex flex-wrap gap-2">
+      {v.tags.map((t) => (
+        <Badge key={t} variant="secondary" className="rounded-full">{t}</Badge>
+      ))}
+    </div>
+  </CardContent>
+</Card>
+
+</motion.a> );
+
+export default function App() { const [dark, setDark] = useState(true); const [query, setQuery] = useState(""); const [activeTags, setActiveTags] = useState<string[]>([]);
+
+// theme root class const rootClass = useMemo( () => (dark ? "min-h-screen bg-neutral-950 text-neutral-50" : "min-h-screen bg-white text-neutral-900"), [dark] );
+
+const filtered = useMemo(() => { const q = query.trim().toLowerCase(); return videos.filter((v) => { const matchQ = q ? ${v.title} ${v.subtitle} ${v.tags.join(" ")}.toLowerCase().includes(q) : true; const matchTags = activeTags.length ? activeTags.every((t) => v.tags.includes(t)) : true; return matchQ && matchTags; }); }, [query, activeTags]);
+
+const toggleTag = (t: string) => setActiveTags((curr) => (curr.includes(t) ? curr.filter((x) => x !== t) : [...curr, t]));
+
+return ( <div className={rootClass}> {/* NAVBAR */} <header className="sticky top-0 z-40 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-neutral-900/60 bg-white/80 dark:bg-neutral-900/80 border-b border-neutral-200/50 dark:border-neutral-800/60"> <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between"> <div className="flex items-center gap-2"> <div className="size-8 rounded-2xl bg-gradient-to-tr from-indigo-500 via-fuchsia-500 to-rose-500" /> <span className="font-black tracking-tight text-lg md:text-xl">{SITE.brand}</span> </div>
+
+<nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="#videos" className="hover:opacity-80">Videos</a>
+        <a href="#features" className="hover:opacity-80">Why Us</a>
+        <a href="#contact" className="hover:opacity-80">Contact</a>
+      </nav>
+
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" onClick={() => setDark((d) => !d)} aria-label="Toggle theme" className="rounded-2xl">
+          {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        </Button>
+        <a href={SITE.heroVideoUrl} target="_blank" rel="noreferrer">
+          <Button size="sm" className="rounded-2xl">{SITE.ctaPrimary}</Button>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  {/* HERO */}
+  <section className="relative overflow-hidden">
+    <div className="absolute inset-0 pointer-events-none" aria-hidden>
+      <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl bg-indigo-500/30" />
+      <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl bg-fuchsia-500/20" />
+    </div>
+
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight tracking-tight">
+          Cinematic takes that <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-rose-400">actually help</span> you decide what to watch
+        </h1>
+        <p className="mt-4 text-neutral-500 dark:text-neutral-400 text-base md:text-lg max-w-xl">
+          {SITE.tagline}. Deep dives, spoiler‑free reviews, and crisp explainers across anime, films, and web series.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href={SITE.heroVideoUrl} target="_blank" rel="noreferrer">
+            <Button className="rounded-2xl">
+              <Youtube className="size-4 mr-2" /> {SITE.ctaPrimary}
+            </Button>
+          </a>
+          <a href="#contact">
+            <Button variant="outline" className="rounded-2xl">
+              <Mail className="size-4 mr-2" /> {SITE.ctaSecondary}
+            </Button>
+          </a>
+        </div>
+        <div className="mt-6 flex items-center gap-6 text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="flex items-center gap-2"><Flame className="size-4" /><span>New videos weekly</span></div>
+          <div className="flex items-center gap-2"><Clapperboard className="size-4" /><span>Explainers & Reviews</span></div>
+          <div className="flex items-center gap-2"><Film className="size-4" /><span>Anime • Movies • Series</span></div>
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.6, delay: 0.1 }}
+        className="relative"
+      >
+        <div className="rounded-3xl overflow-hidden border border-neutral-200/60 dark:border-neutral-800/60 shadow-xl">
+          <img
+            src="https://placehold.co/960x540/png?text=Channel+Highlight+Reel"
+            alt="Highlight reel"
+            className="w-full aspect-video object-cover"
+          />
+        </div>
+        <a
+          href={SITE.heroVideoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="absolute -bottom-4 -right-4"
+        >
+          <Button className="rounded-2xl shadow-lg"><Play className="size-4 mr-2"/> Play Trailer</Button>
+        </a>
+      </motion.div>
+    </div>
+  </section>
+
+  {/* FEATURES */}
+  <section id="features" className="py-16 md:py-24">
+    <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <SectionHeading
+        title="Why viewers stick around"
+        subtitle="Concise verdicts, clean visuals, zero fluff."
+      />
+
+      <div className="grid md:grid-cols-3 gap-6">
+        {[{
+          icon: <Check className="size-5" />, title: "Actionable Ratings", desc: "Clear watch/skip verdicts and who it's for."},
+          { icon: <Search className="size-5" />, title: "Details that Matter", desc: "Context, callbacks, and craft—without spoilers." },
+          { icon: <Filter className="size-5" />, title: "Organized Playlists", desc: "Anime arcs, genre buckets, and seasonal picks." },
+        ].map((f, i) => (
+          <Card key={i} className="rounded-2xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800">{f.icon}</div>
+                <CardTitle className="text-lg">{f.title}</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">{f.desc}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* VIDEOS */}
+  <section id="videos" className="py-16 md:py-24 border-t border-neutral-200/60 dark:border-neutral-800/60 bg-gradient-to-b from-transparent to-neutral-950/10 dark:to-neutral-900/30">
+    <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <SectionHeading title="Featured videos" subtitle="Search and filter by tags." />
+
+      {/* Search + Tags */}
+      <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 mb-6">
+        <div className="relative flex-1">
+          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search videos, e.g. Naruto, review, explained…"
+            className="pl-9 rounded-2xl"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {TAGS.map((t) => {
+            const active = activeTags.includes(t);
+            return (
+              <button
+                key={t}
+                onClick={() => toggleTag(t)}
+                className={`px-3 py-1.5 text-sm rounded-full border transition ${
+                  active
+                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent"
+                    : "bg-white/60 dark:bg-neutral-900/60 border-neutral-200/60 dark:border-neutral-800/60"
+                }`}
+              >
+                <span className="inline-flex items-center gap-1">
+                  <Tag className="size-3" /> {t}
+                </span>
+              </button>
+            );
+          })}
+          {activeTags.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => setActiveTags([])} className="rounded-full">
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Grid */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filtered.map((v) => (
+          <VideoCard v={v} key={v.id} />
+        ))}
+        {filtered.length === 0 && (
+          <div className="col-span-full text-center text-neutral-500 dark:text-neutral-400">
+            No videos match your search.
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {/* CONTACT */}
+  <section id="contact" className="py-16 md:py-24">
+    <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <SectionHeading
+        title="Collaborate or say hi"
+        subtitle="Brand collab? Screener? Just mail us and we’ll get back."
+      />
+
+      <div className="grid md:grid-cols-2 gap-6">
+        <Card className="rounded-2xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+          <CardHeader>
+            <CardTitle>Drop a message</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-3">
+              <Input placeholder="Your name" className="rounded-2xl" />
+              <Input type="email" placeholder="Email" className="rounded-2xl" />
+              <Textarea placeholder="Your message" className="rounded-2xl min-h-32" />
+              <Button className="rounded-2xl w-full">Send</Button>
+            </form>
+            <p className="text-xs mt-3 text-neutral-500 dark:text-neutral-400">
+              This is a static form. Hook it to your backend or a form service.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+          <CardHeader>
+            <CardTitle>Contact details</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-center gap-2"><Mail className="size-4" /> {SITE.contactEmail}</li>
+              <li className="flex items-center gap-2"><Youtube className="size-4" /> <a className="underline hover:opacity-80" href={SITE.socials.youtube} target="_blank" rel="noreferrer">YouTube</a></li>
+              <li className="flex items-center gap-2"><Instagram className="size-4" /> <a className="underline hover:opacity-80" href={SITE.socials.instagram} target="_blank" rel="noreferrer">Instagram</a></li>
+              <li className="flex items-center gap-2"><Twitter className="size-4" /> <a className="underline hover:opacity-80" href={SITE.socials.twitter} target="_blank" rel="noreferrer">Twitter/X</a></li>
+            </ul>
+            <div className="mt-6 p-4 rounded-2xl bg-gradient-to-tr from-indigo-500/10 to-rose-500/10 border border-neutral-200/60 dark:border-neutral-800/60">
+              <p className="text-sm">Want a custom site like this? Change <code>const SITE</code> and the <code>videos</code> array above, or ask me to tailor it to your channel.</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  </section>
+
+  {/* FOOTER */}
+  <footer className="py-10 border-t border-neutral-200/60 dark:border-neutral-800/60">
+    <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex items-center gap-2">
+        <div className="size-6 rounded-xl bg-gradient-to-tr from-indigo-500 via-fuchsia-500 to-rose-500" />
+        <span className="font-semibold">{SITE.brand}</span>
+      </div>
+      <div className="text-sm text-neutral-500 dark:text-neutral-400">© {new Date().getFullYear()} {SITE.brand}. All rights reserved.</div>
+      <div className="flex items-center gap-3">
+        <a href={SITE.socials.youtube} target="_blank" rel="noreferrer" aria-label="YouTube" className="hover:opacity-80"><Youtube className="size-4" /></a>
+        <a href={SITE.socials.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:opacity-80"><Instagram className="size-4" /></a>
+        <a href={SITE.socials.twitter} target="_blank" rel="noreferrer" aria-label="Twitter/X" className="hover:opacity-80"><Twitter className="size-4" /></a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+); }
+
+￼Enter                <span className="inline-flex items-center gap-1">
+                  <Tag className="size-3" /> {t}
+                </span>
+              </button>
+            );
+          })}
+          {activeTags.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => setActiveTags([])} className="rounded-full">
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Grid */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filtered.map((v) => (
+          <VideoCard v={v} key={v.id} />
+        ))}
+        {filtered.length === 0 && (
+          <div className="col-span-full text-center text-neutral-500 dark:text-neutral-400">
+            No videos match your search.
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {/* CONTACT */}
+  <section id="contact" className="py-16 md:py-24">
+    <div className="max-w-7xl mx-auto px-4 md:px-6">
+<SectionHeading
+        title="Collaborate or say hi"
+        subtitle="Brand collab? Screener? Just mail us and we’ll get back."
+      />
+
+      <div className="grid md:grid-cols-2 gap-6">
+        <Card className="rounded-2xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+          <CardHeader>
+            <CardTitle>Drop a message</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-3">
+              <Input placeholder="Your name" className="rounded-2xl" />
+              <Input type="email" placeholder="Email" className="rounded-2xl" />
+              <Textarea placeholder="Your message" className="rounded-2xl min-h-32" />
+              <Button className="rounded-2xl w-full">Send</Button>
+            </form>
+            <p className="text-xs mt-3 text-neutral-500 dark:text-neutral-400">
+              This is a static form. Hook it to your backend or a form service.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl bg-white/60 dark:bg-neutral-900/60 backdrop-blur border-neutral-200/60 dark:border-neutral-800/60">
+          <CardHeader>
+            <CardTitle>Contact details</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-center gap-2"><Mail className="size-4" /> {SITE.contactEmail}</li>
+              <li className="flex items-center gap-2"><Youtube className="size-4" /> <a className="underline hover:opacity-80" href={SITE.socials.youtube} target="_blank" rel="noreferrer">YouTube</a></li>
